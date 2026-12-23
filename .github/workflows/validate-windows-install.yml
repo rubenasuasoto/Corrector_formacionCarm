@@ -20,7 +20,7 @@ jobs:
           git clone --depth 1 --branch refactor/organizar-repositorio https://github.com/rubenasuasoto/Corrector_formacionCarm.git carm
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Set-Location carm
-          if ((git rev-parse HEAD).Trim() -ne 'ec92d9341db8947bd5a85c944533058ef460c32b') { throw 'La rama de pruebas cambió' }
+          if ((git rev-parse HEAD).Trim() -ne '936d2d2e43e2a1d221bfc45c18fbc0723c19116b') { throw 'La rama de pruebas cambió' }
           py -3 --version
       - name: Instalar sin credenciales ni accesos directos
         shell: powershell
