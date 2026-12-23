@@ -2,10 +2,21 @@
 
 # Corrector CARM
 
-### A local, human-supervised workflow for reviewing CARM training assignments
+### Repository layout
+
+- [`src/corrector_carm/`](src/corrector_carm/): engine and local dashboard.
+- `config/`: prompt configuration.
+- `scripts/windows/`: installation and maintenance.
+- `tools/windows/`: launcher and release tooling.
+- [`tests/`](tests/): offline verification and installation checks.
+- [`docs/`](docs/README.md): guides, architecture, security and releases.
+
+The root install/open launchers and Python CLI entry points remain compatible. The distributed ZIP/EXE retains the stable flat layout; maintenance commands in the installed package run from its root.
+
+## A local, human-supervised workflow for reviewing CARM training assignments
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Windows](https://img.shields.io/badge/Windows-local-0078D4?logo=windows11&logoColor=white)](QUICKSTART.md)
+[![Windows](https://img.shields.io/badge/Windows-local-0078D4?logo=windows11&logoColor=white)](docs/guides/QUICKSTART.md)
 [![Privacy](https://img.shields.io/badge/data-local-B8FF5A?labelColor=111512)](SECURITY.en.md)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-F1F0E8?labelColor=111512)](LICENSE)
 
@@ -106,7 +117,7 @@ The application supports three paths:
 - Assisted upload fills fields but does not perform the teacher's final save.
 - Course-specific Codex projects contain teaching context, not submissions or personal data.
 
-See [SECURITY.en.md](SECURITY.en.md), [the architecture document](ARQUITECTURA_PROYECTO.md) and [the release checklist](RELEASE_CHECKLIST.md) before operating on non-demo data.
+See [SECURITY.en.md](SECURITY.en.md), [the architecture document](docs/architecture/ARQUITECTURA_PROYECTO.md) and [the release checklist](docs/releases/RELEASE_CHECKLIST.md) before operating on non-demo data.
 
 ## Local configuration
 
@@ -126,8 +137,8 @@ Never commit `.env`.
 ## Validation
 
 ```powershell
-.\verificar_app_windows.cmd
-.\verificar_app_windows.cmd --instalacion
+.\scripts\windows\verificar_app_windows.cmd
+.\scripts\windows\verificar_app_windows.cmd --instalacion
 python verificar_app.py --sin-endpoints
 ```
 

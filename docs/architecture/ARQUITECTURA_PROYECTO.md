@@ -1,5 +1,7 @@
 # Arquitectura y orden del proyecto
 
+> Estructura del código fuente: los módulos principales están en `src/corrector_carm/`, el verificador en `tests/`, la configuración de prompts en `config/` y los scripts auxiliares en `scripts/windows/`. Los nombres planos de este documento también representan el formato de distribución estable y los puntos de entrada Python compatibles.
+
 Estado: 2026-06-15.
 
 Este documento define la organización del Corrector CARM y separa código

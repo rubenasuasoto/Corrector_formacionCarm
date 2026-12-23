@@ -5,7 +5,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = $ScriptDir
+$RepoRoot = [IO.Path]::GetFullPath((Join-Path $ScriptDir "..\.."))
+if (Test-Path -LiteralPath (Join-Path $RepoRoot "VERSION") -PathType Leaf) { $Root = $RepoRoot }
 Set-Location -LiteralPath $Root
 
 $VenvPython = Join-Path $Root ".venv\Scripts\python.exe"

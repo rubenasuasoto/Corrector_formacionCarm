@@ -1,5 +1,7 @@
 # Guía rápida
 
+> En el ZIP/EXE instalado se conservan las rutas planas de esta guía. En un checkout del repositorio, los scripts auxiliares de Windows (`instalar`, `iniciar`, `desinstalar`, `reparar`, `verificar` y OCR) están en `scripts/windows/`; antepón esa carpeta a los comandos auxiliares. Los dos lanzadores principales y las entradas Python siguen en la raíz.
+
 Antes de tocar nada, revisa `ESTADO_PROYECTO.md`: ahí queda la memoria del trabajo realizado, decisiones tomadas y próximos pasos.
 
 ## Ruta recomendada actual

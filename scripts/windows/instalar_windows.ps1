@@ -9,7 +9,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = $ScriptDir
+$RepoRoot = [IO.Path]::GetFullPath((Join-Path $ScriptDir "..\.."))
+if (Test-Path -LiteralPath (Join-Path $RepoRoot "VERSION") -PathType Leaf) { $Root = $RepoRoot }
 Set-Location -LiteralPath $Root
 
 function Write-Step($Message) {
@@ -157,7 +160,7 @@ function Register-UninstallEntry {
         $Version = (Get-Content -LiteralPath $VersionPath -Raw -Encoding UTF8).Trim()
     }
     $UninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Corrector CARM"
-    $UninstallScript = Join-Path $Root "desinstalar_windows.ps1"
+    $UninstallScript = Join-Path $ScriptDir "desinstalar_windows.ps1"
     $IconPath = Join-Path $Root "assets\corrector_carm.ico"
     New-Item -Path $UninstallKey -Force | Out-Null
     New-ItemProperty -Path $UninstallKey -Name "DisplayName" -Value "Corrector CARM" -PropertyType String -Force | Out-Null
@@ -356,7 +359,7 @@ if ($ConExtraccion) {
 if ($InstalarOCR) {
     Write-Step "Instalando OCR para PDF escaneados e imagenes"
     try {
-        $ocrScript = Join-Path $Root "instalar_ocr_windows.ps1"
+        $ocrScript = Join-Path $ScriptDir "instalar_ocr_windows.ps1"
         if (Test-Path -LiteralPath $ocrScript) {
             & powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File $ocrScript
             if ($LASTEXITCODE -ne 0) {

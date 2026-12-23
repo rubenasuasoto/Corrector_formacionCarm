@@ -10,7 +10,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$SourceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$SourceRoot = $ScriptDir
+$RepoRoot = [IO.Path]::GetFullPath((Join-Path $ScriptDir "..\.."))
+if (Test-Path -LiteralPath (Join-Path $RepoRoot "VERSION") -PathType Leaf) { $SourceRoot = $RepoRoot }
 $DefaultInstallDir = Join-Path $env:LOCALAPPDATA "Programs\Corrector CARM"
 $DefaultDataDir = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Corrector CARM"
 $InstallerLogPath = Join-Path $env:TEMP "Corrector_CARM_instalador.log"
@@ -131,6 +134,8 @@ function Invoke-PreviousInstallCleanup([string]$TargetRoot) {
     Write-Step "Desinstalando version anterior"
     $backup = Backup-PreviousInstallState $targetFull
     $oldUninstaller = Join-Path $targetFull "desinstalar_windows.ps1"
+    $OrganizedScript = Join-Path $targetFull "scripts\windows\desinstalar_windows.ps1"
+    if (Test-Path -LiteralPath $OrganizedScript) { $oldUninstaller = $OrganizedScript }
     if (Test-Path -LiteralPath $oldUninstaller) {
         $args = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Quote-Arg $oldUninstaller), "-Silencioso")
         $proc = Start-Process -FilePath "powershell.exe" -ArgumentList ($args -join " ") -WorkingDirectory $targetFull -Wait -PassThru -WindowStyle Hidden
@@ -957,6 +962,8 @@ if (Test-Path -LiteralPath $TargetData) {
 Write-AppConfig -Root $TargetRoot -DataRoot $TargetData -PrepararCodex ([bool]$choices.PrepararCodex)
 
 $installScript = Join-Path $TargetRoot "instalar_windows.ps1"
+    $OrganizedScript = Join-Path $TargetRoot "scripts\windows\instalar_windows.ps1"
+    if (Test-Path -LiteralPath $OrganizedScript) { $installScript = $OrganizedScript }
 if (-not (Test-Path -LiteralPath $installScript)) {
     throw "No se encontro instalar_windows.ps1 en $TargetRoot"
 }

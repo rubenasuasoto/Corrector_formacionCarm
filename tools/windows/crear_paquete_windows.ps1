@@ -21,13 +21,36 @@ function Get-AppVersion {
     return "0.0.0-local"
 }
 
+$ReleaseSources = @{
+    "corrector_agente.py" = "src\corrector_carm\corrector_agente.py"
+    "interfaz_app.py" = "src\corrector_carm\interfaz_app.py"
+    "verificar_app.py" = "tests\verificar_app.py"
+    "prompts_correccion.json" = "config\prompts_correccion.json"
+    "iniciar_app_windows.ps1" = "scripts\windows\iniciar_app_windows.ps1"
+    "reparar_dependencias_windows.ps1" = "scripts\windows\reparar_dependencias_windows.ps1"
+    "instalar_windows.ps1" = "scripts\windows\instalar_windows.ps1"
+    "instalar_ocr_windows.ps1" = "scripts\windows\instalar_ocr_windows.ps1"
+    "verificar_app_windows.ps1" = "scripts\windows\verificar_app_windows.ps1"
+    "instalador_guiado_windows.ps1" = "scripts\windows\instalador_guiado_windows.ps1"
+    "desinstalar_windows.ps1" = "scripts\windows\desinstalar_windows.ps1"
+    "desinstalar_windows.cmd" = "scripts\windows\desinstalar_windows.cmd"
+    "verificar_app_windows.cmd" = "scripts\windows\verificar_app_windows.cmd"
+    "instalar_windows.cmd" = "scripts\windows\instalar_windows.cmd"
+    "instalador_guiado_windows.cmd" = "scripts\windows\instalador_guiado_windows.cmd"
+    "reparar_dependencias_windows.cmd" = "scripts\windows\reparar_dependencias_windows.cmd"
+    "iniciar_app_windows.cmd" = "scripts\windows\iniciar_app_windows.cmd"
+    "instalar_ocr_windows.cmd" = "scripts\windows\instalar_ocr_windows.cmd"
+}
+
 function Copy-ReleaseFile {
     param(
         [string]$RelativePath,
         [string]$DestinationRoot
     )
 
-    $Source = Join-Path $Root $RelativePath
+    $SourcePath = $RelativePath
+    if ($ReleaseSources.ContainsKey($RelativePath)) { $SourcePath = $ReleaseSources[$RelativePath] }
+    $Source = Join-Path $Root $SourcePath
     if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) {
         return
     }
@@ -174,6 +197,11 @@ Assert-RequiredReleaseFiles -Files $Files -RequiredFiles $RequiredReleaseFiles
 
 foreach ($File in $Files) {
     Copy-ReleaseFile -RelativePath $File -DestinationRoot $PackageDir
+}
+foreach ($Required in $RequiredReleaseFiles) {
+    if (-not (Test-Path -LiteralPath (Join-Path $PackageDir $Required) -PathType Leaf)) {
+        throw "Falta archivo obligatorio en paquete: $Required"
+    }
 }
 
 $Readme = @"

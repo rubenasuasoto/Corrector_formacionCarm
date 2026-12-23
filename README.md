@@ -5,7 +5,7 @@
 ### Flujo local y supervisado para revisar actividades de CARM Formación
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Windows](https://img.shields.io/badge/Windows-local-0078D4?logo=windows11&logoColor=white)](QUICKSTART.md)
+[![Windows](https://img.shields.io/badge/Windows-local-0078D4?logo=windows11&logoColor=white)](docs/guides/QUICKSTART.md)
 [![Privacidad](https://img.shields.io/badge/datos-locales-B8FF5A?labelColor=111512)](SECURITY.md)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-F1F0E8?labelColor=111512)](LICENSE)
 
@@ -39,6 +39,17 @@ flowchart LR
     CSV --> ASSIST[Subida asistida]
     ASSIST --> SAVE[Guardado manual]
 ```
+
+## Estructura del repositorio
+
+- [`src/corrector_carm/`](src/corrector_carm/): motor y panel local.
+- `config/`: configuración de prompts.
+- `scripts/windows/`: instalación, arranque, reparación y desinstalación.
+- `tools/windows/`: creación de lanzadores y paquetes.
+- [`tests/`](tests/): verificación offline y controles de instalación.
+- [`docs/`](docs/README.md): guías, arquitectura, seguridad y releases.
+
+Desde la raíz se conservan `INSTALAR_CORRECTOR_CARM.cmd`, `ABRIR_CORRECTOR_CARM.cmd` y las entradas Python compatibles. El ZIP/EXE distribuido sigue utilizando la estructura plana de la versión estable; los comandos de mantenimiento del paquete se ejecutan desde su raíz.
 
 ## Para Usuarios
 
@@ -133,7 +144,7 @@ La instalación se registra para el usuario actual en **Aplicaciones instaladas*
 También puedes usar:
 
 ```powershell
-.\desinstalar_windows.cmd
+.\scripts\windows\desinstalar_windows.cmd
 ```
 
 Por defecto se quita la app, accesos, inicio automático y entrada de Windows, pero se conservan los datos locales. En modo gráfico puedes elegir si borrar pendientes, temporales, cursos, caché o proyectos Codex.
@@ -152,9 +163,9 @@ Por defecto se quita la app, accesos, inicio automático y entrada de Windows, p
 
 - Versión local validada: `0.3.0-local`.
 - Release local validado el 16 de junio de 2026 con ZIP guiado e instalador EXE.
-- Flujo principal implementado en `corrector_agente.py`.
-- Panel local implementado en `interfaz_app.py`.
-- Verificación de instalación y seguridad local en `verificar_app.py`.
+- Flujo principal implementado en `src/corrector_carm/corrector_agente.py`.
+- Panel local implementado en `src/corrector_carm/interfaz_app.py`.
+- Verificación de instalación y seguridad local en `tests/verificar_app.py`.
 - Herramientas de build y release en `tools/windows`.
 
 Con carpetas por curso activadas, las rutas de trabajo siguen este patrón:
@@ -170,17 +181,17 @@ C:\temp\vscodec\cursos\<course_id>\codex_project
 Lectura recomendada para mantenimiento:
 
 1. `docs/README.md`: mapa de documentación.
-2. `QUICKSTART.md`: comandos rápidos de instalación, prueba y uso.
+2. `docs/guides/QUICKSTART.md`: comandos rápidos de instalación, prueba y uso.
 3. `SECURITY.md`: guía pública de seguridad.
-4. `SEGURIDAD_ASVS.md`: controles OWASP ASVS aplicables.
-5. `SEGURIDAD_CVSS.md`: priorización de riesgos.
-6. `ARQUITECTURA_PROYECTO.md`: estructura y decisiones de arquitectura.
-7. `RELEASE_CHECKLIST.md`: comprobaciones antes de distribuir.
+4. `docs/security/SEGURIDAD_ASVS.md`: controles OWASP ASVS aplicables.
+5. `docs/security/SEGURIDAD_CVSS.md`: priorización de riesgos.
+6. `docs/architecture/ARQUITECTURA_PROYECTO.md`: estructura y decisiones de arquitectura.
+7. `docs/releases/RELEASE_CHECKLIST.md`: comprobaciones antes de distribuir.
 8. `docs/PUBLICACION.md`: checklist para publicar el repositorio.
 9. `docs/PRUEBA_INSTALADOR.md`: prueba segura del instalador.
 10. `docs/DEMO_LOCAL.md`: capturas públicas sin datos reales.
-11. `SOLUCION_PROBLEMAS_WINDOWS.md`: ayuda para Windows, Playwright y dependencias.
-12. `ESTADO_PROYECTO.md`: memoria viva del proyecto.
+11. `docs/guides/SOLUCION_PROBLEMAS_WINDOWS.md`: ayuda para Windows, Playwright y dependencias.
+12. `docs/history/ESTADO_PROYECTO.md`: memoria viva del proyecto.
 
 ### Configuración Local
 
@@ -200,8 +211,8 @@ No subas `.env` al repositorio. `OPENAI_API_KEY` es opcional si corriges con pro
 ### Comandos de Verificación
 
 ```powershell
-.\verificar_app_windows.cmd
-.\verificar_app_windows.cmd --instalacion
+.\scripts\windows\verificar_app_windows.cmd
+.\scripts\windows\verificar_app_windows.cmd --instalacion
 python verificar_app.py --sin-endpoints
 ```
 
