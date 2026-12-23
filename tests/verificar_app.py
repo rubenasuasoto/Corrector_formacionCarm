@@ -1205,12 +1205,22 @@ def check_instalador_ocr() -> bool:
 
 def check_arranque_sin_consola() -> bool:
     safe_print("\n==> Arranque sin consola")
+    launcher_source_file = ROOT / "tools" / "windows" / "crear_launcher_windows.ps1"
     files = {
-        "crear_launcher_windows.ps1": ROOT / "tools" / "windows" / "crear_launcher_windows.ps1",
         "interfaz_app.py": SOURCE_DIR / "interfaz_app.py",
         "desinstalar_windows.ps1": WINDOWS_DIR / "desinstalar_windows.ps1",
+        "iniciar_app_windows.ps1": WINDOWS_DIR / "iniciar_app_windows.ps1",
         "ABRIR_CORRECTOR_CARM.cmd": ROOT / "ABRIR_CORRECTOR_CARM.cmd",
     }
+    # The final-user ZIP intentionally excludes development/build sources.
+    # In a checkout, the launcher source must still be checked in full.
+    packaged = (ROOT / "MANIFIESTO_PAQUETE.json").is_file()
+    if launcher_source_file.is_file():
+        files["crear_launcher_windows.ps1"] = launcher_source_file
+    elif not packaged:
+        safe_print("ERROR: falta el codigo fuente del lanzador en el repositorio.")
+        return False
+
     try:
         texts = {name: path.read_text(encoding="utf-8") for name, path in files.items()}
     except Exception as exc:
@@ -1218,12 +1228,6 @@ def check_arranque_sin_consola() -> bool:
         return False
 
     required = {
-        "crear_launcher_windows.ps1": [
-            'FileName = runner',
-            'CreateNoWindow = true',
-            'WindowStyle = ProcessWindowStyle.Hidden',
-            'interfaz_app.py',
-        ],
         "interfaz_app.py": [
             'Corrector CARM.vbs',
             'legacy_startup_cmd_path',
@@ -1231,17 +1235,40 @@ def check_arranque_sin_consola() -> bool:
             '--no-browser',
         ],
         "desinstalar_windows.ps1": ['Corrector CARM.vbs', 'Test-ShortcutReferencesInstall'],
-        "ABRIR_CORRECTOR_CARM.cmd": ['Corrector CARM.exe'],
+        "iniciar_app_windows.ps1": ['pythonw.exe', '-WindowStyle Hidden'],
+        "ABRIR_CORRECTOR_CARM.cmd": ['Corrector CARM.exe', 'iniciar_app_windows.ps1'],
     }
+    if "crear_launcher_windows.ps1" in texts:
+        required["crear_launcher_windows.ps1"] = [
+            'FileName = runner',
+            'CreateNoWindow = true',
+            'WindowStyle = ProcessWindowStyle.Hidden',
+            'interfaz_app.py',
+        ]
+
     missing = [
         f"{name}:{item}"
         for name, items in required.items()
         for item in items
         if item not in texts[name]
     ]
-    launcher_source = texts["crear_launcher_windows.ps1"]
-    if 'FileName = "powershell.exe"' in launcher_source:
+    if 'FileName = "powershell.exe"' in texts.get("crear_launcher_windows.ps1", ""):
         missing.append("crear_launcher_windows.ps1:launcher todavia usa powershell.exe")
+    if packaged:
+        launcher = ROOT / "Corrector CARM.exe"
+        if launcher.exists():
+            try:
+                with launcher.open("rb") as stream:
+                    header = stream.read(64)
+                    if len(header) != 64 or header[:2] != b"MZ":
+                        raise ValueError("cabecera DOS invalida")
+                    stream.seek(int.from_bytes(header[60:64], "little"))
+                    if stream.read(4) != b"PE\0\0":
+                        raise ValueError("cabecera PE invalida")
+            except (OSError, ValueError) as exc:
+                missing.append(f"Corrector CARM.exe: {exc}")
+        else:
+            safe_print("OK: paquete sin EXE opcional; se conserva el lanzador CMD.")
     if missing:
         safe_print("ERROR: arranque sin consola incompleto: " + ", ".join(missing))
         return False

@@ -27,6 +27,11 @@ function Write-InstallerLog([string]$Message) {
 
 function Show-InstallerError([string]$Message) {
     Write-InstallerLog "[ERROR] $Message"
+    if ($SinInterfaz) {
+        Write-Host $Message -ForegroundColor Red
+        Write-Host "Log: $InstallerLogPath" -ForegroundColor Yellow
+        return
+    }
     try {
         Add-Type -AssemblyName System.Windows.Forms
         [System.Windows.Forms.MessageBox]::Show(
