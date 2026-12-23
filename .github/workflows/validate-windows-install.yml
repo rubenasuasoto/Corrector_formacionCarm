@@ -1,0 +1,48 @@
+name: Validación aislada de instalación Windows
+on:
+  push:
+    branches:
+      - validation/windows-installation
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        layout: [source, zip]
+    steps:
+      - name: Obtener la versión exacta
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch refactor/organizar-repositorio https://github.com/rubenasuasoto/Corrector_formacionCarm.git carm
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location carm
+          if ((git rev-parse HEAD).Trim() -ne 'ec92d9341db8947bd5a85c944533058ef460c32b') { throw 'La rama de pruebas cambió' }
+          py -3 --version
+      - name: Instalar sin credenciales ni accesos directos
+        shell: powershell
+        working-directory: carm
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $install = Join-Path $env:RUNNER_TEMP 'Corrector CARM test'
+          $data = Join-Path $env:RUNNER_TEMP 'CARM synthetic data'
+          $source = (Get-Location).Path
+          if ('${{ matrix.layout }}' -eq 'zip') {
+            $packages = Join-Path $env:RUNNER_TEMP 'packages'
+            & .\tools\windows\crear_paquete_windows.ps1 -Salida $packages
+            $zip = Get-ChildItem -LiteralPath $packages -Filter '*.zip' -File | Select-Object -First 1
+            if (-not $zip) { throw 'No se generó ZIP' }
+            $extract = Join-Path $env:RUNNER_TEMP 'extracted'
+            Expand-Archive -LiteralPath $zip.FullName -DestinationPath $extract
+            $source = (Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1).FullName
+          }
+          $installer = Join-Path $source 'scripts\windows\instalador_guiado_windows.ps1'
+          if (-not (Test-Path $installer)) { $installer = Join-Path $source 'instalador_guiado_windows.ps1' }
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $installer -SinInterfaz -InstallDir $install -DataDir $data -NoAccesoDirecto -NoInicioWindows -NoInstalarOCR -NoPrepararCodex -NoAbrirAlFinal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location -LiteralPath $install
+          & .\.venv\Scripts\python.exe -B verificar_app.py --instalacion
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
